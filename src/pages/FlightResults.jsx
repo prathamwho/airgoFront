@@ -205,7 +205,7 @@ function FlightSkeleton() {
   )
 }
 
-export default function FlightResultsPage({ setScreen }) {
+export default function FlightResultsPage({ setScreen, onBook }) {
   const [flights] = useState(mockFlights)
   const [filteredFlights, setFilteredFlights] = useState(mockFlights)
   const [isLoading, setIsLoading] = useState(false)
@@ -327,7 +327,11 @@ export default function FlightResultsPage({ setScreen }) {
         onClose={() => setSelectedFlight(null)}
         onBook={() => {
           setSelectedFlight(null)
-          setScreen('booking')
+          if (onBook) {
+            onBook()
+          } else {
+            setScreen('booking')
+          }
         }}
       />
     </main>
