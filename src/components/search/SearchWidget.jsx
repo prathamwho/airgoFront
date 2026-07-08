@@ -172,6 +172,17 @@ export default function SearchWidget({ onSearch }) {
   }, [activePicker])
 
   const activeField = activePicker?.field
+  const createSearchPayload = () => ({
+    tripType: tripMode,
+    from: trips[0].from.code,
+    to: trips[0].to.code,
+    departureDate: '2026-06-21',
+    returnDate: tripMode === 'one-way' ? null : '2026-06-23',
+    passengers: { adults: 1, children: 0, infants: 0 },
+    cabinClass: 'economy',
+    nearbyAirports: true,
+  })
+  const submitSearch = () => onSearch?.(createSearchPayload())
 
   return (
     <div className="panel relative z-50 overflow-visible">
@@ -188,7 +199,7 @@ export default function SearchWidget({ onSearch }) {
         <div className="grid gap-4 p-5">
           <p className="justify-self-end text-sm font-medium text-[var(--text-dark)]">Book International and Domestic Flights</p>
           {trips.map((trip, index) => <MultiCityRow key={index} trip={trip} index={index} openPicker={openPicker} />)}
-          <button type="button" className="btn-yellow justify-self-end" onClick={onSearch}>
+          <button type="button" className="btn-yellow justify-self-end" onClick={submitSearch}>
             <Search size={20} strokeWidth={2.5} />
             <span>Search</span>
           </button>
@@ -211,7 +222,7 @@ export default function SearchWidget({ onSearch }) {
               onClick={(event) => openPicker(0, 'return', event.currentTarget)}
             />
             <div className="p-3">
-              <button type="button" className="btn-yellow h-full min-h-[76px] min-w-[140px] text-lg" onClick={onSearch}>
+              <button type="button" className="btn-yellow h-full min-h-[76px] min-w-[140px] text-lg" onClick={submitSearch}>
                 <Search size={22} strokeWidth={2.5} />
                 <span>Search</span>
               </button>

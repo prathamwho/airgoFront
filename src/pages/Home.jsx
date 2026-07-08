@@ -6,10 +6,10 @@ import PopularDestinations from '../components/landing/PopularDestinations'
 import Promotions from '../components/landing/Promotions'
 import WhyAirGlobe from '../components/landing/WhyAirGlobe'
 
-export default function Home({ setScreen }) {
+export default function Home({ setScreen, setSearchCriteria }) {
   return (
     <>
-      <HeroSection setScreen={setScreen} />
+      <HeroSection setScreen={setScreen} setSearchCriteria={setSearchCriteria} />
       <Promotions />
       <PopularDestinations setScreen={setScreen} />
       <FlyingPartners />

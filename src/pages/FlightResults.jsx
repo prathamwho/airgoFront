@@ -3,6 +3,7 @@ import { ArrowRight, Bell, ChevronDown, Heart, Plane } from 'lucide-react'
 import FareOptionsModal from '../components/search/FareOptionsModal'
 import SearchWidget from '../components/search/SearchWidget'
 import { flights as mockFlights } from '../data'
+import { flightApi } from '../services/api'
 
 const initialFilters = {
   airlines: [],
@@ -139,6 +140,14 @@ function FilterSidebar({ filters, updateFilter, clearAllFilters, airlines }) {
   )
 }
 
+function mapApiFlight(flight) {
+  return {
+    ...flight,
+    duration: flight.durationMinutes ?? flight.duration,
+    price: flight.price?.amount ?? flight.price,
+  }
+}
+
 function FlightCard({ flight, onViewPrices }) {
   const [isFavorite, setIsFavorite] = useState(false)
   const stopLabel = flight.stops === 0 ? 'Direct' : `${flight.stops} stop${flight.stops > 1 ? 's' : ''} (${flight.layover.join(', ')})`
@@ -205,8 +214,8 @@ function FlightSkeleton() {
   )
 }
 
-export default function FlightResultsPage({ setScreen, onBook }) {
-  const [flights] = useState(mockFlights)
+export default function FlightResultsPage({ setScreen, onBook, searchCriteria }) {
+  const [flights, setFlights] = useState(mockFlights)
   const [filteredFlights, setFilteredFlights] = useState(mockFlights)
   const [isLoading, setIsLoading] = useState(false)
   const [selectedFlight, setSelectedFlight] = useState(null)
@@ -226,6 +235,32 @@ export default function FlightResultsPage({ setScreen, onBook }) {
     setFilters(initialFilters)
     setActiveTab('All')
   }
+
+  useEffect(() => {
+    if (!searchCriteria) return undefined
+
+    let isActive = true
+    setIsLoading(true)
+
+    flightApi.search(searchCriteria)
+      .then((response) => {
+        if (!isActive) return
+        const nextFlights = response.flights?.map(mapApiFlight) || []
+        if (nextFlights.length) {
+          setFlights(nextFlights)
+        }
+      })
+      .catch(() => {
+        if (isActive) setFlights(mockFlights)
+      })
+      .finally(() => {
+        if (isActive) setIsLoading(false)
+      })
+
+    return () => {
+      isActive = false
+    }
+  }, [searchCriteria])
 
   useEffect(() => {
     setIsLoading(true)

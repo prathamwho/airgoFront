@@ -17,7 +17,12 @@ function TrustStrip() {
   )
 }
 
-export default function HeroSection({ setScreen }) {
+export default function HeroSection({ setScreen, setSearchCriteria }) {
+  const handleSearch = (payload) => {
+    setSearchCriteria?.(payload)
+    setScreen('results')
+  }
+
   return (
     <section className="container-air hero-media relative overflow-hidden rounded-[var(--radius-panel)] px-8 py-10 shadow-[var(--shadow-card)]">
       <div className="relative z-10 max-w-[540px]">
@@ -30,7 +35,7 @@ export default function HeroSection({ setScreen }) {
       </div>
       <div className="wing absolute right-2 top-12 hidden h-[310px] w-[260px] rotate-[-9deg] md:block" />
       <div className="relative z-20 mt-10">
-        <SearchWidget onSearch={() => setScreen('results')} />
+        <SearchWidget onSearch={handleSearch} />
         <TrustStrip />
       </div>
     </section>

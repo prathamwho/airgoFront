@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { flightApi } from "../../services/api";
 
 // --- DUMMY DATA FOR CARDS ---
 // Economy has flights (including the scroll demo). 
@@ -38,14 +39,57 @@ const fareData = {
   Business: []
 };
 
-export default function FareOptionsModal({ isOpen = true, onClose, onBook }) {
+function mapApiFare(fare) {
+  return {
+    id: fare.id,
+    priceDisplay: fare.price?.formatted || 'EUR 101.53',
+    type: fare.name?.toUpperCase() || 'SAVER',
+    baggage: fare.baggage || ['7 Kgs Cabin Baggage', '15 Kgs Check-in Baggage'],
+    flexCancel: { text: fare.flexibility?.cancellation || 'Cancellation fee applies', sub: '', isPositive: false },
+    flexDate: { text: fare.flexibility?.dateChange || 'Date change fee applies', sub: '', isPositive: false },
+    seats: { text: fare.included?.seats ? 'Free Seats' : 'Chargeable Seats', isPositive: Boolean(fare.included?.seats) },
+    meals: { text: fare.included?.meals ? 'Complimentary Meals' : 'Chargeable Meals', isPositive: Boolean(fare.included?.meals) }
+  }
+}
+
+function mapApiFaresToTabs(fares) {
+  if (!fares?.length) return fareData
+  return {
+    Economy: fares.filter((fare) => fare.cabin === 'economy').map(mapApiFare),
+    Upfront: fares.filter((fare) => fare.cabin === 'premium-economy').map(mapApiFare),
+    Business: fares.filter((fare) => fare.cabin === 'business' || fare.cabin === 'first').map(mapApiFare),
+  }
+}
+
+export default function FareOptionsModal({ isOpen = true, onClose, onBook, selectedFlight }) {
   const [activeTab, setActiveTab] = useState("Economy");
   const [saved, setSaved] = useState(false);
+  const [dynamicFareData, setDynamicFareData] = useState(fareData);
+
+  useEffect(() => {
+    if (!isOpen || !selectedFlight?.id) {
+      setDynamicFareData(fareData);
+      return undefined;
+    }
+
+    let isActive = true;
+    flightApi.getFares(selectedFlight.id)
+      .then((response) => {
+        if (isActive) setDynamicFareData(mapApiFaresToTabs(response.fares));
+      })
+      .catch(() => {
+        if (isActive) setDynamicFareData(fareData);
+      });
+
+    return () => {
+      isActive = false;
+    };
+  }, [isOpen, selectedFlight]);
 
   if (!isOpen) return null;
 
   // Check if current tab has data
-  const currentFares = fareData[activeTab] || [];
+  const currentFares = dynamicFareData[activeTab] || [];
   const hasFares = currentFares.length > 0;
 
   return (
@@ -199,7 +243,7 @@ function FareCard({ data, isLast, onBook }) {
       {/* Price Header */}
       <div className="mb-4">
         <div className="flex items-baseline gap-1.5">
-          <span className="text-xl font-bold text-gray-900">EUR {data.price}</span>
+          <span className="text-xl font-bold text-gray-900">{data.priceDisplay || `EUR ${data.price}`}</span>
           <span className="text-[10px] font-medium text-gray-500">per adult</span>
         </div>
         <p className="text-[10px] font-bold text-gray-500 mt-0.5 tracking-wider uppercase">{data.type}</p>

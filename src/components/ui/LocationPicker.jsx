@@ -1,7 +1,32 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { airportApi } from "../../services/api";
 
 export default function LocationPicker({ mode = 'from', onSelect }) {
   const [searchTerm, setSearchTerm] = useState("");
+  const [backendResults, setBackendResults] = useState([]);
+  const [isSearching, setIsSearching] = useState(false);
+
+  useEffect(() => {
+    if (searchTerm.trim().length < 2) {
+      setBackendResults([]);
+      setIsSearching(false);
+      return undefined;
+    }
+
+    const timer = window.setTimeout(async () => {
+      try {
+        setIsSearching(true);
+        const response = await airportApi.search(searchTerm.trim());
+        setBackendResults(response.items || []);
+      } catch {
+        setBackendResults([]);
+      } finally {
+        setIsSearching(false);
+      }
+    }, 250);
+
+    return () => window.clearTimeout(timer);
+  }, [searchTerm]);
 
   return (
     <div className="w-[400px] bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-gray-100 flex flex-col font-sans overflow-hidden">
@@ -27,7 +52,25 @@ export default function LocationPicker({ mode = 'from', onSelect }) {
 
       {/* Dynamic Content Body */}
       <div className="flex-1 overflow-y-auto max-h-[450px]">
-        {searchTerm.toLowerCase() === "del" ? (
+        {backendResults.length ? (
+          <div className="p-4 pt-2">
+            <h3 className="text-sm font-bold text-gray-900 mb-2">Top results</h3>
+            {backendResults.map((apt) => (
+              <button type="button" key={apt.id} onClick={() => onSelect?.({ city: apt.city, code: apt.code, airport: apt.airport })} className="flex w-full items-center bg-gray-50/50 p-3 rounded-xl mb-2 hover:bg-gray-100 cursor-pointer text-left">
+                <div className="bg-blue-50 text-blue-600 font-bold rounded-lg px-3 py-2 text-sm mr-4">{apt.code}</div>
+                <div>
+                  <p className="font-bold text-gray-900 text-sm">{apt.city}, {apt.country}</p>
+                  <p className="text-xs text-gray-500 mt-0.5">{apt.airport}</p>
+                </div>
+              </button>
+            ))}
+          </div>
+        ) : searchTerm.trim().length >= 2 && isSearching ? (
+          <div className="p-4 pt-2">
+            <div className="h-16 animate-pulse rounded-xl bg-blue-50" />
+            <div className="mt-3 h-16 animate-pulse rounded-xl bg-blue-50" />
+          </div>
+        ) : searchTerm.toLowerCase() === "del" ? (
           /* Search Results View (Screenshot Right) */
           <div className="p-4 pt-2">
             <h3 className="text-sm font-bold text-gray-900 mb-2">Top result</h3>

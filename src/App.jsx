@@ -15,6 +15,7 @@ function App() {
   const [screen, setScreen] = useState('landing')
   const [stage, setStage] = useState('Trip Summary')
   const [modal, setModal] = useState(null)
+  const [searchCriteria, setSearchCriteria] = useState(null)
 
   const modalView = useMemo(() => {
     if (modal === 'promo') return <PromoSuccessModal close={() => setModal(null)} />
@@ -43,9 +44,9 @@ function App() {
   return (
     <div className="page-shell">
       {screen === 'landing' || screen === 'destination' ? <Header onHome={() => setScreen('landing')} /> : null}
-      {screen === 'landing' && <Home setScreen={setScreen} />}
+      {screen === 'landing' && <Home setScreen={setScreen} setSearchCriteria={setSearchCriteria} />}
       {screen === 'destination' && <DestinationDetail setScreen={setScreen} />}
-      {screen === 'results' && <FlightResultsPage setScreen={setScreen} onBook={goToBooking} />}
+      {screen === 'results' && <FlightResultsPage setScreen={setScreen} onBook={goToBooking} searchCriteria={searchCriteria} />}
       {screen === 'booking' && <BookingFlow stage={stage} setStage={setStage} openModal={setModal} />}
       {screen === 'confirmation' && <BookingConfirmationPage setScreen={setScreen} />}
       {screen === 'ticket' && <ETicketPage setScreen={setScreen} />}
