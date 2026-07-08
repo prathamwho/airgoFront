@@ -61,7 +61,7 @@ function mapApiFaresToTabs(fares) {
   }
 }
 
-export default function FareOptionsModal({ isOpen = true, onClose, onBook, selectedFlight }) {
+export default function FareOptionsModal({ isOpen = true, onClose, onBook, selectedFlight, isBooking = false }) {
   const [activeTab, setActiveTab] = useState("Economy");
   const [saved, setSaved] = useState(false);
   const [dynamicFareData, setDynamicFareData] = useState(fareData);
@@ -193,7 +193,7 @@ export default function FareOptionsModal({ isOpen = true, onClose, onBook, selec
               /* The scrollable flex track for active flights */
               <div className="flex overflow-x-auto w-full snap-x snap-mandatory hide-scrollbar">
                  {currentFares.map((fare, index) => (
-                   <FareCard key={fare.id} data={fare} isLast={index === currentFares.length - 1} onBook={onBook} />
+                   <FareCard key={fare.id} data={fare} isLast={index === currentFares.length - 1} onBook={onBook} isBooking={isBooking} />
                  ))}
               </div>
             ) : (
@@ -236,7 +236,7 @@ export default function FareOptionsModal({ isOpen = true, onClose, onBook, selec
 }
 
 // --- DYNAMIC CARD COMPONENT ---
-function FareCard({ data, isLast, onBook }) {
+function FareCard({ data, isLast, onBook, isBooking }) {
   return (
     <div className={`p-4 flex flex-col snap-start shrink-0 w-[33.33%] min-w-[280px] bg-white ${!isLast ? 'border-r border-gray-200' : ''}`}>
       
@@ -290,10 +290,11 @@ function FareCard({ data, isLast, onBook }) {
       {/* Compact Book Button */}
       <button
         type="button"
-        onClick={onBook}
+        disabled={isBooking}
+        onClick={() => onBook?.(data)}
         className="w-full mt-4 bg-[#0057E7] hover:bg-blue-700 text-white font-semibold py-2 text-sm rounded-lg transition-colors shadow-sm"
       >
-        Book Now
+        {isBooking ? 'Booking...' : 'Book Now'}
       </button>
     </div>
   );

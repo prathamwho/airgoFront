@@ -1,6 +1,29 @@
 import { Armchair, CalendarDays, Check, Download, Headphones, Info, Luggage, Plane, RefreshCw, UserRound, Utensils } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { bookingApi } from '../../services/api'
 
-export default function BookingConfirmationPage({ setScreen }) {
+export default function BookingConfirmationPage({ setScreen, bookingContext }) {
+  const [confirmation, setConfirmation] = useState(null)
+  const bookingId = bookingContext?.bookingId || 'booking_1'
+
+  useEffect(() => {
+    let isActive = true
+    bookingApi.getConfirmation(bookingId)
+      .then((response) => {
+        if (isActive) setConfirmation(response)
+      })
+      .catch(() => {
+        if (isActive) setConfirmation(null)
+      })
+    return () => {
+      isActive = false
+    }
+  }, [bookingId])
+
+  const bookingReference = confirmation?.bookingReference || 'MMT6E6433'
+  const email = confirmation?.confirmationSentTo?.email || 'prathamraj@example.com'
+  const phone = confirmation?.confirmationSentTo?.phone || '+91 98765 43210'
+
   return (
     <main className="min-h-screen bg-[var(--mist)] pb-16">
       <div className="h-[86px] bg-[#062B59]" />
@@ -11,15 +34,15 @@ export default function BookingConfirmationPage({ setScreen }) {
           <p className="mt-4 text-base font-medium text-[var(--muted)]">Thank you for booking with us. Your trip is all set and confirmed.</p>
           <div className="mx-auto mt-10 max-w-[680px] rounded-[var(--radius-md)] bg-white px-8 py-8 shadow-[var(--shadow-card)]">
             <p className="text-sm font-semibold uppercase tracking-wide text-[var(--muted)]">Booking Reference</p>
-            <div className="mx-auto mt-4 w-fit rounded-[var(--radius-sm)] border-2 border-dashed border-[var(--primary-blue)] px-10 py-4 text-3xl font-semibold text-[var(--primary-blue)]">MMT6E6433</div>
+            <div className="mx-auto mt-4 w-fit rounded-[var(--radius-sm)] border-2 border-dashed border-[var(--primary-blue)] px-10 py-4 text-3xl font-semibold text-[var(--primary-blue)]">{bookingReference}</div>
             <p className="mt-6 text-base font-medium text-[var(--muted)]">
-              A booking confirmation has been sent to <b className="font-semibold text-[var(--text-dark)]">prathamraj@example.com</b> and <b className="font-semibold text-[var(--text-dark)]">+91 98765 43210</b>
+              A booking confirmation has been sent to <b className="font-semibold text-[var(--text-dark)]">{email}</b> and <b className="font-semibold text-[var(--text-dark)]">{phone}</b>
             </p>
           </div>
         </div>
 
         <section className="mx-auto max-w-[980px] rounded-[var(--radius-md)] bg-white p-7 shadow-[var(--shadow-card)]">
-          <FlightSummaryCard />
+          <FlightSummaryCard confirmation={confirmation} />
           <InfoBanner />
           <AppAccessCard />
           <ManageBookingActions />
@@ -49,20 +72,23 @@ function SuccessMark() {
   )
 }
 
-function FlightSummaryCard() {
+function FlightSummaryCard({ confirmation }) {
+  const trip = confirmation?.trip
+  const traveller = confirmation?.traveller
+  const selections = confirmation?.selections
   return (
     <div>
       <div className="flex flex-wrap items-start justify-between gap-5">
         <div className="flex gap-5">
           <span className="grid size-16 place-items-center rounded-[var(--radius-sm)] bg-[#173E96] text-lg font-semibold text-white">6E</span>
           <div>
-            <p className="text-xl font-semibold">IndiGo • 6E 322</p>
-            <h2 className="mt-3 text-2xl font-semibold">New Delhi (DEL) → Bengaluru (BLR)</h2>
+            <p className="text-xl font-semibold">{trip?.airline || 'IndiGo'} - {trip?.flightNumber || '6E 322'}</p>
+            <h2 className="mt-3 text-2xl font-semibold">{trip?.route || 'New Delhi (DEL) -> Bengaluru (BLR)'}</h2>
             <div className="mt-5 flex flex-wrap gap-6 text-sm font-medium text-[var(--muted)]">
-              <span className="flex items-center gap-2"><CalendarDays size={17} /> Sun, 21 Jun</span>
-              <span>10:30 AM - 12:40 PM</span>
-              <span className="flex items-center gap-2"><Plane size={17} /> Non-stop</span>
-              <span>2h 10m</span>
+              <span className="flex items-center gap-2"><CalendarDays size={17} /> {trip?.date || 'Sun, 21 Jun'}</span>
+              <span>{trip?.time || '10:30 AM - 12:40 PM'}</span>
+              <span className="flex items-center gap-2"><Plane size={17} /> {trip?.stops || 'Non-stop'}</span>
+              <span>{trip?.duration || '2h 10m'}</span>
             </div>
           </div>
         </div>
@@ -71,14 +97,14 @@ function FlightSummaryCard() {
 
       <div className="mt-7 rounded-[var(--radius-md)] border border-[var(--line)] p-5">
         <div className="flex flex-wrap gap-8 border-b border-dashed border-[var(--line)] pb-5 text-sm font-medium">
-          <span className="flex items-center gap-3"><UserRound size={22} /> <b className="font-semibold">Pratham Raj</b></span>
-          <span>Adult (1)</span>
-          <span>Male • 28 Yrs</span>
+          <span className="flex items-center gap-3"><UserRound size={22} /> <b className="font-semibold">{traveller?.name || 'Pratham Raj'}</b></span>
+          <span>{traveller?.type || 'Adult'} (1)</span>
+          <span>{traveller?.gender || 'Male'} - {traveller?.age || 28} Yrs</span>
         </div>
         <div className="grid gap-4 pt-6 md:grid-cols-3">
-          <TripMeta icon={<Armchair />} title="Seat" value="17F" text="Preferred Seat" />
-          <TripMeta icon={<Utensils />} title="Meal" value="Veg Meal" text="Meal" />
-          <TripMeta icon={<Luggage />} title="Baggage" value="15 Kg" text="Check-in" />
+          <TripMeta icon={<Armchair />} title="Seat" value={selections?.seat || '17F'} text="Preferred Seat" />
+          <TripMeta icon={<Utensils />} title="Meal" value={selections?.meal || 'Veg Meal'} text="Meal" />
+          <TripMeta icon={<Luggage />} title="Baggage" value={selections?.baggage || '15 Kg'} text="Check-in" />
         </div>
       </div>
     </div>

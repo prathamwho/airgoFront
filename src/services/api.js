@@ -86,6 +86,9 @@ export const bookingApi = {
   getTicket(bookingId) {
     return request(`/bookings/${encodeURIComponent(bookingId)}/ticket`)
   },
+  getDashboard(userId = 1) {
+    return request(`/bookings/dashboard?userId=${encodeURIComponent(userId)}`)
+  },
 }
 
 export const authApi = {

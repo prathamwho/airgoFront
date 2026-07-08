@@ -3,7 +3,7 @@ import { ArrowRight, Bell, ChevronDown, Heart, Plane } from 'lucide-react'
 import FareOptionsModal from '../components/search/FareOptionsModal'
 import SearchWidget from '../components/search/SearchWidget'
 import { flights as mockFlights } from '../data'
-import { flightApi } from '../services/api'
+import { bookingApi, flightApi } from '../services/api'
 
 const initialFilters = {
   airlines: [],
@@ -214,7 +214,7 @@ function FlightSkeleton() {
   )
 }
 
-export default function FlightResultsPage({ setScreen, onBook, searchCriteria }) {
+export default function FlightResultsPage({ setScreen, onBook, searchCriteria, setSearchCriteria }) {
   const [flights, setFlights] = useState(mockFlights)
   const [filteredFlights, setFilteredFlights] = useState(mockFlights)
   const [isLoading, setIsLoading] = useState(false)
@@ -223,6 +223,7 @@ export default function FlightResultsPage({ setScreen, onBook, searchCriteria })
   const [filters, setFilters] = useState(initialFilters)
   const [activeDateId, setActiveDateId] = useState('jul-24')
   const [priceAlerts, setPriceAlerts] = useState(false)
+  const [isBooking, setIsBooking] = useState(false)
 
   const airlines = useMemo(() => [...new Set(flights.map((flight) => flight.airline.name))], [flights])
   const resultSummary = `${filteredFlights.length} result${filteredFlights.length === 1 ? '' : 's'} sorted by ${activeTab}`
@@ -234,6 +235,39 @@ export default function FlightResultsPage({ setScreen, onBook, searchCriteria })
   const clearAllFilters = () => {
     setFilters(initialFilters)
     setActiveTab('All')
+  }
+
+  const bookSelectedFlight = async (fare) => {
+    if (!selectedFlight) return
+
+    const fallbackBooking = {
+      bookingId: 'booking_1',
+      selectedFlight,
+      fare,
+      source: 'fallback',
+    }
+
+    setIsBooking(true)
+    try {
+      const response = await bookingApi.create({
+        flightId: selectedFlight.id,
+        fareId: fare?.id || 'fare_saver',
+        userId: 1,
+        noOfSeats: 1,
+      })
+      onBook?.({
+        ...response,
+        selectedFlight,
+        fare,
+        bookingId: response.bookingId || `booking_${response.rawBooking?.id || 1}`,
+        source: 'backend',
+      })
+    } catch {
+      onBook?.(fallbackBooking)
+    } finally {
+      setIsBooking(false)
+      setSelectedFlight(null)
+    }
   }
 
   useEffect(() => {
@@ -299,7 +333,12 @@ export default function FlightResultsPage({ setScreen, onBook, searchCriteria })
     <main className="pb-12">
       <div className="h-36 bg-[var(--primary-blue)]" />
       <section className="container-air -mt-20">
-        <SearchWidget onSearch={() => setScreen('results')} />
+        <SearchWidget
+          onSearch={(payload) => {
+            setSearchCriteria?.(payload)
+            setScreen('results')
+          }}
+        />
         <div className="mt-6 grid gap-5 lg:grid-cols-[280px_1fr]">
           <FilterSidebar filters={filters} updateFilter={updateFilter} clearAllFilters={clearAllFilters} airlines={airlines} />
           <section className="grid gap-4">
@@ -360,15 +399,9 @@ export default function FlightResultsPage({ setScreen, onBook, searchCriteria })
       <FareOptionsModal
         isOpen={Boolean(selectedFlight)}
         selectedFlight={selectedFlight}
+        isBooking={isBooking}
         onClose={() => setSelectedFlight(null)}
-        onBook={() => {
-          setSelectedFlight(null)
-          if (onBook) {
-            onBook()
-          } else {
-            setScreen('booking')
-          }
-        }}
+        onBook={bookSelectedFlight}
       />
     </main>
   )

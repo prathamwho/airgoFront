@@ -16,6 +16,7 @@ function App() {
   const [stage, setStage] = useState('Trip Summary')
   const [modal, setModal] = useState(null)
   const [searchCriteria, setSearchCriteria] = useState(null)
+  const [bookingContext, setBookingContext] = useState(null)
 
   const modalView = useMemo(() => {
     if (modal === 'promo') return <PromoSuccessModal close={() => setModal(null)} />
@@ -36,7 +37,8 @@ function App() {
     return null
   }, [modal])
 
-  const goToBooking = () => {
+  const goToBooking = (context) => {
+    setBookingContext(context)
     setStage('Trip Summary')
     setScreen('booking')
   }
@@ -46,10 +48,10 @@ function App() {
       {screen === 'landing' || screen === 'destination' ? <Header onHome={() => setScreen('landing')} /> : null}
       {screen === 'landing' && <Home setScreen={setScreen} setSearchCriteria={setSearchCriteria} />}
       {screen === 'destination' && <DestinationDetail setScreen={setScreen} />}
-      {screen === 'results' && <FlightResultsPage setScreen={setScreen} onBook={goToBooking} searchCriteria={searchCriteria} />}
-      {screen === 'booking' && <BookingFlow stage={stage} setStage={setStage} openModal={setModal} />}
-      {screen === 'confirmation' && <BookingConfirmationPage setScreen={setScreen} />}
-      {screen === 'ticket' && <ETicketPage setScreen={setScreen} />}
+      {screen === 'results' && <FlightResultsPage setScreen={setScreen} onBook={goToBooking} searchCriteria={searchCriteria} setSearchCriteria={setSearchCriteria} />}
+      {screen === 'booking' && <BookingFlow stage={stage} setStage={setStage} openModal={setModal} bookingContext={bookingContext} />}
+      {screen === 'confirmation' && <BookingConfirmationPage setScreen={setScreen} bookingContext={bookingContext} />}
+      {screen === 'ticket' && <ETicketPage setScreen={setScreen} bookingContext={bookingContext} />}
       {screen === 'dashboard' && <Dashboard />}
       {modalView}
     </div>

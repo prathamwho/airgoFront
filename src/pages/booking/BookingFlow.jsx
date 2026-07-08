@@ -4,8 +4,8 @@ import SeatsMealsPage from './SeatsMealsPage'
 import TripTravellerPage from './TripTravellerPage'
 import { bookingApi } from '../../services/api'
 
-export default function BookingFlow({ stage, setStage, openModal }) {
-  const bookingId = 'booking_1'
+export default function BookingFlow({ stage, setStage, openModal, bookingContext }) {
+  const bookingId = bookingContext?.bookingId || 'booking_1'
 
   const runWithFallback = async (action, fallback) => {
     try {
