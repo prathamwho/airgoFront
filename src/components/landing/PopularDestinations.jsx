@@ -1,11 +1,15 @@
 import { ArrowLeft, ArrowRight, CheckCircle2, Heart } from 'lucide-react'
+import { useState } from 'react'
 import { destinations } from '../../data'
 
 export default function PopularDestinations({ setScreen }) {
+  const [activeTab, setActiveTab] = useState('Overview')
+  const tabs = ['Overview', 'Things to do', 'Flights', 'Hotels']
+
   return (
     <section className="container-air mt-6 rounded-[var(--radius-panel)] bg-white p-4 shadow-[var(--shadow-card)]">
       <div className="destination-hero min-h-[330px] rounded-[var(--radius-xl)] p-8 text-white">
-        <button type="button" className="mb-16 flex items-center gap-2 rounded-[var(--radius-pill)] bg-white/15 px-4 py-2 font-medium">
+        <button type="button" disabled title="Already on the landing page" className="mb-16 flex cursor-not-allowed items-center gap-2 rounded-[var(--radius-pill)] bg-white/15 px-4 py-2 font-medium opacity-70">
           <ArrowLeft size={16} /> Back
         </button>
         <span className="rounded-[var(--radius-pill)] bg-[rgba(254,191,9,0.2)] px-4 py-2 text-sm font-semibold text-[var(--accent-yellow)]">
@@ -15,8 +19,8 @@ export default function PopularDestinations({ setScreen }) {
         <p className="mt-3 max-w-[360px] text-lg font-medium">The city of lights, art, food and unforgettable experiences.</p>
       </div>
       <div className="mx-auto -mt-10 grid max-w-[930px] gap-4 rounded-[var(--radius-lg)] bg-white p-5 shadow-[var(--shadow-card)] md:grid-cols-4">
-        {['Overview', 'Things to do', 'Flights', 'Hotels'].map((tab, index) => (
-          <button type="button" key={tab} className={`border-b-2 pb-3 font-semibold ${index === 0 ? 'border-[var(--primary-blue)] text-[var(--primary-blue)]' : 'border-transparent'}`}>
+        {tabs.map((tab) => (
+          <button type="button" key={tab} onClick={() => setActiveTab(tab)} className={`border-b-2 pb-3 font-semibold ${activeTab === tab ? 'border-[var(--primary-blue)] text-[var(--primary-blue)]' : 'border-transparent'}`}>
             {tab}
           </button>
         ))}

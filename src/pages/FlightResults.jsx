@@ -213,6 +213,7 @@ export default function FlightResultsPage({ setScreen, onBook }) {
   const [activeTab, setActiveTab] = useState('All')
   const [filters, setFilters] = useState(initialFilters)
   const [activeDateId, setActiveDateId] = useState('jul-24')
+  const [priceAlerts, setPriceAlerts] = useState(false)
 
   const airlines = useMemo(() => [...new Set(flights.map((flight) => flight.airline.name))], [flights])
   const resultSummary = `${filteredFlights.length} result${filteredFlights.length === 1 ? '' : 's'} sorted by ${activeTab}`
@@ -283,8 +284,8 @@ export default function FlightResultsPage({ setScreen, onBook }) {
 
             <div className="flex items-center justify-between gap-4">
               <p className="text-lg font-medium">{resultSummary}</p>
-              <button type="button" className="flex items-center gap-2 rounded-[var(--radius-md)] bg-[var(--blue-400)] px-4 py-3 font-semibold text-[var(--text-dark)]">
-                <Bell size={16} /> Get Price Alerts
+              <button type="button" className={`flex items-center gap-2 rounded-[var(--radius-md)] px-4 py-3 font-semibold ${priceAlerts ? 'bg-[var(--primary-blue)] text-white' : 'bg-[var(--blue-400)] text-[var(--text-dark)]'}`} onClick={() => setPriceAlerts((value) => !value)}>
+                <Bell size={16} /> {priceAlerts ? 'Price Alerts On' : 'Get Price Alerts'}
               </button>
             </div>
 

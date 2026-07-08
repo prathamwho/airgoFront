@@ -13,7 +13,7 @@ export default function Footer() {
             <h3 className="font-semibold">{title}</h3>
             <div className="mt-4 grid gap-3 text-sm font-medium text-white/70">
               {['Privacy Settings', 'Login', 'Terms of service', 'Company Details'].map((link) => (
-                <button key={link} type="button" className="footer-link w-fit cursor-pointer text-left">{link}</button>
+                <button key={link} type="button" disabled title="Footer navigation will be enabled after route setup" className="w-fit cursor-not-allowed text-left opacity-60">{link}</button>
               ))}
             </div>
           </div>

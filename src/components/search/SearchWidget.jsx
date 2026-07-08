@@ -138,6 +138,7 @@ export default function SearchWidget({ onSearch }) {
   const [activePicker, setActivePicker] = useState(null)
   const [popoverAnchor, setPopoverAnchor] = useState(null)
   const [trips, setTrips] = useState(defaultTrips)
+  const [priceAlerts, setPriceAlerts] = useState(false)
 
   const closePicker = () => {
     setActivePicker(null)
@@ -221,8 +222,8 @@ export default function SearchWidget({ onSearch }) {
               <input type="checkbox" defaultChecked className="size-4 accent-[var(--primary-blue)]" />
               Add nearby airports
             </label>
-            <button type="button" className="flex items-center gap-2 text-[var(--muted)]">
-              <Bell size={16} /> Add price alerts
+            <button type="button" className={`flex items-center gap-2 ${priceAlerts ? 'text-[var(--primary-blue)]' : 'text-[var(--muted)]'}`} onClick={() => setPriceAlerts((value) => !value)}>
+              <Bell size={16} /> {priceAlerts ? 'Price alerts on' : 'Add price alerts'}
             </button>
           </div>
         </>

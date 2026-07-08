@@ -66,7 +66,7 @@ function FlightSummaryCard() {
             </div>
           </div>
         </div>
-        <button type="button" className="btn-outline min-h-11 px-5 text-sm">View Details</button>
+        <button type="button" disabled title="Expanded flight detail panel will use backend booking data" className="btn-outline min-h-11 cursor-not-allowed px-5 text-sm opacity-60">View Details</button>
       </div>
 
       <div className="mt-7 rounded-[var(--radius-md)] border border-[var(--line)] p-5">
@@ -119,7 +119,7 @@ function AppAccessCard() {
       <div>
         <h3 className="text-xl font-semibold">Access your booking anytime, anywhere!</h3>
         <p className="mt-3 text-base font-medium text-[var(--muted)]">Download the AirGo app</p>
-        <button type="button" className="mt-4 font-semibold text-[var(--primary-blue)]">Download App →</button>
+        <button type="button" disabled title="Mobile app link is not available yet" className="mt-4 cursor-not-allowed font-semibold text-[var(--primary-blue)] opacity-60">Download App →</button>
       </div>
       <div className="grid aspect-square place-items-center rounded-[var(--radius-sm)] border border-[var(--line)] bg-white">
         <div className="barcode h-24 w-24" />

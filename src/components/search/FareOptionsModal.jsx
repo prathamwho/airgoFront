@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 
 // --- DUMMY DATA FOR CARDS ---
 // Economy has flights (including the scroll demo). 
@@ -40,6 +40,7 @@ const fareData = {
 
 export default function FareOptionsModal({ isOpen = true, onClose, onBook }) {
   const [activeTab, setActiveTab] = useState("Economy");
+  const [saved, setSaved] = useState(false);
 
   if (!isOpen) return null;
 
@@ -48,26 +49,26 @@ export default function FareOptionsModal({ isOpen = true, onClose, onBook }) {
   const hasFares = currentFares.length > 0;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 font-sans">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 font-sans backdrop-blur-sm">
       
       {/* Modal Container */}
-      <div className="w-full max-w-[1050px] bg-white rounded-xl shadow-2xl flex flex-col overflow-hidden">
+      <div className="flex max-h-[92vh] w-full max-w-[1050px] flex-col overflow-hidden rounded-xl bg-white shadow-2xl">
         
         {/* Compact Header Section */}
         <div className="px-6 pt-5 pb-3 bg-white relative z-20">
           <div className="flex justify-between items-center mb-3">
             <h2 className="text-lg font-bold text-gray-900">Flight Details and Fare Options available for you!</h2>
             <div className="flex items-center gap-2">
-              <button className="p-1.5 border border-gray-200 rounded-md text-gray-500 hover:bg-gray-50 transition-colors">
+              <button type="button" aria-label="Save fare option" onClick={() => setSaved((value) => !value)} className={`rounded-md border border-gray-200 p-1.5 transition-colors hover:bg-gray-50 ${saved ? 'bg-blue-50 text-blue-600' : 'text-gray-500'}`}>
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" /></svg>
               </button>
-              <button onClick={onClose} className="p-1.5 border border-gray-200 rounded-md text-gray-500 hover:bg-gray-50 transition-colors">
+              <button type="button" onClick={onClose} className="rounded-md border border-gray-200 p-1.5 text-gray-500 transition-colors hover:bg-gray-50">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" /></svg>
               </button>
             </div>
           </div>
 
-          <div className="flex items-center text-xs text-gray-800 font-medium">
+          <div className="flex flex-wrap items-center gap-y-1 text-xs font-medium text-gray-800">
             <span className="font-bold text-black text-sm">New Delhi (DEL)</span>
             <svg className="w-3 h-3 mx-2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
             <span className="font-bold text-black text-sm mr-3">Bengaluru (BLR)</span>
@@ -84,10 +85,10 @@ export default function FareOptionsModal({ isOpen = true, onClose, onBook }) {
         </div>
 
         {/* Content Area */}
-        <div className="px-6 pb-4 flex flex-col">
+        <div className="flex min-h-0 flex-col px-6 pb-4">
           
           {/* TABS ROW */}
-          <div className="flex items-end relative mt-2">
+          <div className="relative mt-2 flex items-end overflow-x-auto">
             {/* The absolute continuous blue bottom line */}
             <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-blue-600"></div>
 
@@ -142,7 +143,7 @@ export default function FareOptionsModal({ isOpen = true, onClose, onBook }) {
 
           {/* HORIZONTAL SCROLL CONTAINER OR EMPTY STATE */}
           {/* min-h-[400px] ensures the modal never shrinks when a tab is empty */}
-          <div className="bg-white border-l border-r border-b border-gray-200 rounded-b-xl overflow-hidden relative z-0 flex min-h-[400px]">
+          <div className="relative z-0 flex min-h-[360px] overflow-hidden rounded-b-xl border-b border-l border-r border-gray-200 bg-white">
             
             {hasFares ? (
               /* The scrollable flex track for active flights */
@@ -181,7 +182,7 @@ export default function FareOptionsModal({ isOpen = true, onClose, onBook }) {
               Prices are per adult and include taxes & fees
             </div>
             <div className="mx-3 text-gray-300">|</div>
-            <button className="text-blue-600 font-semibold hover:underline">Fare rules & conditions</button>
+            <button type="button" disabled title="Fare rules will come from backend fare policy data" className="cursor-not-allowed font-semibold text-blue-600 opacity-60">Fare rules & conditions</button>
           </div>
 
         </div>

@@ -121,7 +121,7 @@ export default function DateSelector({ tripMode = 'round-trip', onApply }) {
   return (
     <div className="w-[800px] rounded-2xl border border-gray-100 bg-white p-6 font-sans shadow-[0_8px_30px_rgb(0,0,0,0.12)]">
       <div className="relative mb-6 flex items-center justify-between">
-        <div className="flex cursor-pointer items-center rounded-lg border border-gray-300 px-3 py-1.5 transition-colors hover:bg-gray-50">
+        <div className="flex items-center rounded-lg border border-gray-300 px-3 py-1.5">
           <span className="text-sm font-medium">{isRoundTrip ? 'Round trip' : 'One way'}</span>
           <span className="ml-2 text-gray-600">⌄</span>
         </div>

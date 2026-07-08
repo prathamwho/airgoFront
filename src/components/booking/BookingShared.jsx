@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { CreditCard, Headphones, Percent, Pencil, ShieldCheck, Tag, Undo2 } from 'lucide-react'
 import { bookingSteps, tripSummary } from '../../data'
 
@@ -67,6 +68,8 @@ export function InfoBox({ title, text }) {
 }
 
 export function FareSummarySidebar({ onPromo, showAppliedPromo = true }) {
+  const [promoVisible, setPromoVisible] = useState(showAppliedPromo)
+
   return (
     <aside className="grid h-fit gap-4">
       <BookingPanel className="p-5">
@@ -96,14 +99,14 @@ export function FareSummarySidebar({ onPromo, showAppliedPromo = true }) {
           <p className="font-semibold">Have a promocode?</p>
           <p className="mt-1 font-medium text-[var(--muted)]">Apply it and get exclusive discounts.</p>
         </div>
-        {showAppliedPromo ? (
+        {promoVisible ? (
           <div className="mt-4 rounded-[var(--radius-md)] border border-[var(--line)] p-4 text-sm">
             <div className="flex items-center justify-between gap-3">
               <span className="font-semibold text-[var(--text-dark)]">AGTRIP25</span>
               <span className="rounded-[var(--radius-xs)] border border-[var(--success)] px-2 py-1 text-xs font-semibold text-[var(--success)]">Applied</span>
             </div>
             <p className="mt-2 font-semibold text-[var(--success)]">You saved EUR 4.69</p>
-            <button type="button" className="mt-2 text-sm font-semibold text-[var(--primary-blue)]">Remove</button>
+            <button type="button" className="mt-2 text-sm font-semibold text-[var(--primary-blue)]" onClick={() => setPromoVisible(false)}>Remove</button>
           </div>
         ) : null}
       </BookingPanel>

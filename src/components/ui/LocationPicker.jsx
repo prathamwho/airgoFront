@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 
 export default function LocationPicker({ mode = 'from', onSelect }) {
   const [searchTerm, setSearchTerm] = useState("");
@@ -80,7 +80,7 @@ export default function LocationPicker({ mode = 'from', onSelect }) {
           <div className="p-4 pt-2">
             <div className="flex justify-between items-center mb-4">
               <h3 className="text-sm font-bold text-gray-900">Popular searches</h3>
-              <button className="text-sm text-blue-600 font-medium hover:underline">View all</button>
+              <button type="button" disabled title="Full airport directory will come from the backend" className="cursor-not-allowed text-sm font-medium text-blue-600 opacity-60">View all</button>
             </div>
 
             {[
@@ -104,7 +104,7 @@ export default function LocationPicker({ mode = 'from', onSelect }) {
       </div>
 
       {/* Footer */}
-      <div className="bg-gray-50 p-4 flex items-center justify-between cursor-pointer hover:bg-gray-100 transition-colors border-t border-gray-100">
+      <div className="flex items-center justify-between border-t border-gray-100 bg-gray-50 p-4">
         <div className="flex items-center">
           <div className="bg-white p-2 rounded-full shadow-sm mr-3">
             <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" /></svg>

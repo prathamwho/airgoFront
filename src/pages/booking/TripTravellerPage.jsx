@@ -28,7 +28,7 @@ function TripSummaryBlock() {
 
   return (
     <BookingPanel>
-      <SectionHeader title="Trip Summary" onEdit={() => {}} />
+      <SectionHeader title="Trip Summary" />
       <div className="p-5">
         <div className="flex items-center gap-4 text-sm font-medium">
           <span className="grid size-9 place-items-center rounded-[var(--radius-sm)] bg-[#173E96] text-white"><Plane size={17} /></span>
@@ -66,7 +66,7 @@ function TripSummaryBlock() {
 function TravellerDetailsBlock() {
   return (
     <BookingPanel>
-      <SectionHeader title="Traveller Details" onEdit={() => {}} />
+      <SectionHeader title="Traveller Details" />
       <div className="p-5">
         <div className="rounded-[var(--radius-md)] border border-[var(--line)] p-4">
           <div className="flex items-center gap-4">
@@ -87,7 +87,7 @@ function TravellerDetailsBlock() {
 function ContactDetailsBlock() {
   return (
     <BookingPanel>
-      <SectionHeader title="Contact Details" onEdit={() => {}} />
+      <SectionHeader title="Contact Details" />
       <div className="grid gap-4 p-5 text-sm font-medium md:grid-cols-2">
         <span className="flex items-center gap-3"><Phone size={18} /> +91 98765 43210</span>
         <span className="flex items-center gap-3"><Mail size={18} /> prathamraj@example.com</span>
